@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Bike Tracker</title>
+</head>
+<body>
+
+<h2 id="bike"></h2>
+<p id="date"></p>
+
+<button onclick="updateFuel()">New Fuel</button>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAlvuJ7V9OXLqJk6bRQ1WCCK18EdGWaR20",
+  authDomain: "bike-tracker-1c363.firebaseapp.com",
+  projectId: "bike-tracker-1c363"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// 👉 URL থেকে bike ID নেওয়া
+const params = new URLSearchParams(window.location.search);
+const bikeId = params.get("id");
+
+document.getElementById("bike").innerText = "Bike: " + bikeId;
+
+const ref = db.collection("bikes").doc(bikeId);
+
+// 👉 data show
+ref.get().then(doc => {
+  if (doc.exists) {
+    document.getElementById("date").innerText =
+      "Last Fuel: " + doc.data().lastFuel;
+  } else {
+    document.getElementById("date").innerText = "No data";
+  }
+});
+
+// 👉 update button
+function updateFuel() {
+  let today = new Date().toLocaleDateString();
+
+  ref.set({ lastFuel: today });
+
+  document.getElementById("date").innerText =
+    "Last Fuel: " + today;
+}
+</script>
+
+</body>
+</html>
